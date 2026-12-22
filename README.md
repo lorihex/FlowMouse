@@ -1,3 +1,6 @@
+> **Fork 说明**：本仓库 fork 自 [Hmily-LCG/FlowMouse](https://github.com/Hmily-LCG/FlowMouse)（GPL-3.0）。
+> 本 fork 的改动：保存图片改为真正的「图片另存为」——拖拽保存时弹出系统另存为对话框并记住上次选择的文件夹（原版在 Chrome 中总是落到默认下载目录）；扩展名改为「FlowMouse 另存为版」2.6.5。
+
 <p align="right">
 <b>English</b> · <a href="./README.zh_CN.md">中文</a>
 </p>
