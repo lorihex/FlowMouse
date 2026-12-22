@@ -441,16 +441,16 @@ async function handleAction(request, sender, dragType, contentValues) {
 			if (request.url.startsWith('data:')) {
 				{
 					const filename = request.filename || (subdir ? getFilename(null, request.url.match(/^data:([^;,]+)/)?.[1]) : null);
-					await chrome.downloads.download({
-						url: request.url,
-						filename: joinDownloadPath(subdir, filename),
-						saveAs: false
-					});
+					await chrome.downloads.download({ url: request.url, filename: filename || 'image.png', saveAs: true });
 					return { success: true };
 				}
 			}
 
 			const imageUrl = request.url;
+			try {
+				await chrome.downloads.download({ url: imageUrl, filename: getFilename(imageUrl, null), saveAs: true });
+				return { success: true };
+			} catch (e) { /* fall through to MHTML + picker */ }
 
 			{
 				if (!sender.tab?.id) return { success: false };
@@ -475,11 +475,7 @@ async function handleAction(request, sender, dragType, contentValues) {
 
 					if (resource && resource.dataUrl) {
 						const filename = getFilename(imageUrl, resource.type);
-						await chrome.downloads.download({
-							url: resource.dataUrl,
-							filename: joinDownloadPath(subdir, filename),
-							saveAs: false
-						});
+						await chrome.downloads.download({ url: resource.dataUrl, filename, saveAs: true });
 						return { success: true };
 					}
 					notifyDownloadError(sourceTabId);
@@ -1917,7 +1913,7 @@ function sanitizeFilename(raw) {
 function joinDownloadPath(subdir, filename) {
 	const name = sanitizeFilename(filename);
 	if (subdir) return subdir + '/' + (name || 'image.png');
-	return name || null;
+	return name || 'image.png';
 }
 
 function getFilename(url, mimeType) {
@@ -2036,6 +2032,14 @@ async function notifyDownloadError(tabId) {
 	if (tabId) {
 		await chrome.tabs.sendMessage(tabId, { action: 'showDownloadError' }).catch(() => { });
 	}
+}
+
+async function openSavePicker(dataUrl, filename) {
+	await chrome.storage.session.set({ pendingSaveImage: { dataUrl, filename: filename || 'image.png' } });
+	await chrome.windows.create({
+		url: chrome.runtime.getURL('pages/save-image.html'),
+		type: 'popup', width: 440, height: 300, focused: true
+	});
 }
 
 async function requestPermission(permissions, windowId) {

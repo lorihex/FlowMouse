@@ -3727,26 +3727,22 @@ window.ContentContextMenu = ContentContextMenu;
 						return await safeSendMessage({ action: 'openTabAtPosition', url, position, active, incognito }) ?? { success: false };
 					}
 					case 'saveImage': {
+						if (contentValues?.imageUrl && !contentValues.imageUrl.startsWith('data:') && window.showSaveFilePicker) {
+							const u = contentValues.imageUrl;
+							const name = decodeURIComponent(u.split('/').pop().split('?')[0]) || 'image.jpg';
+							try {
+								const handle = await window.showSaveFilePicker({ id: 'flowmouse-save-image', suggestedName: name });
+								const blob = await (await fetch(u)).blob();
+								const w = await handle.createWritable(); await w.write(blob); await w.close();
+								return { success: true };
+							} catch (e) { if (e.name === 'AbortError') return { success: true }; }
+						}
 						if (!contentValues?.imageUrl) return { success: false };
 						const content = contentValues.imageUrl;
 						const dataTransfer = dragContext?.dataTransfer;
 						const subdir = mergedConfig.subdir || '';
 						if (content.startsWith('data:')) {
 							safeSendMessage({ action: 'saveImage', url: content, subdir });
-							return { success: true };
-						}
-						if (dataTransfer && dataTransfer.files && dataTransfer.files.length > 0) {
-							const file = dataTransfer.files[0];
-							const reader = new FileReader();
-							reader.onload = () => {
-								safeSendMessage({
-									action: 'saveImage',
-									url: reader.result,
-									filename: file.name,
-									subdir,
-								});
-							};
-							reader.readAsDataURL(file);
 							return { success: true };
 						}
 						const dragElement = dragContext?.element ?? startTarget;

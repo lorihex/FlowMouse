@@ -103,3 +103,15 @@ FlowMouse 希望能延续手势操作的便捷，同时更注重隐私保护与�
 - **GitHub**：[https://github.com/Hmily-LCG/FlowMouse](https://github.com/Hmily-LCG/FlowMouse)
 - **邮箱**：Service@52pojie.cn
 - 欢迎大家反馈问题和改进建议。
+
+---
+
+## Fork 说明
+
+本仓库 fork 自 [Hmily-LCG/FlowMouse](https://github.com/Hmily-LCG/FlowMouse)，遵循 GPL-3.0 协议。
+
+### 本 fork 的改动
+
+- **保存图片改为真正的「图片另存为」**：原版在 Chrome 中保存图片时总是落到默认下载目录，且不记住上次选择的文件夹。本 fork 改用系统文件选择器（`showSaveFilePicker`），拖拽保存图片时弹出另存为对话框，并记住上次选择的文件夹，与 Edge / 右键「图片另存为」的体验一致。
+- 扩展名改为「FlowMouse 另存为版」，版本 2.6.5，以区别于官方版。
+- `downloads`、`pageCapture` 权限改为必需权限。
